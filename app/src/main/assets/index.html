@@ -1,0 +1,373 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>c3xy Deploy</title>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Comic Neue',cursive;background:#f4f4f0 radial-gradient(#bbb 1.5px,transparent 1.6px);background-size:14px 14px;color:#111;padding:84px 16px 96px;max-width:560px;margin:auto}
+header,nav{position:fixed;left:0;right:0;background:#fff;display:flex;gap:8px;z-index:2;padding:10px}
+header{top:0;border-bottom:4px solid #111;align-items:center;justify-content:space-between;background:repeating-conic-gradient(#fff 0 4deg,#ddd 4deg 5deg)}
+nav{bottom:0;border-top:4px solid #111}nav button{flex:1;font-size:13px;padding:10px 0;margin:0}
+h1,h2,button{font-family:Bangers,cursive;letter-spacing:1px}
+h2{font-size:28px;margin:8px 0;transform:skew(-6deg)}
+.box{background:#fff;border:4px solid #111;box-shadow:7px 7px 0 #111;padding:14px;margin-bottom:20px}
+.tag{background:#fff;border:3px solid #111;padding:4px 10px;box-shadow:4px 4px 0 #111}
+input,textarea,select{width:100%;border:3px solid #111;padding:11px;font:inherit;margin:6px 0;background:#fff}
+textarea{height:190px;font-family:monospace;font-size:12px}
+button,.btn{background:#fff;color:#111;border:3px solid #111;box-shadow:4px 4px 0 #777;padding:10px 14px;font-size:19px;cursor:pointer;margin:5px 0}
+button:active{transform:translate(3px,3px);box-shadow:none}
+.on,.big{background:#111;color:#fff}.big,.btn{display:block;width:100%;text-align:center;text-decoration:none;font-family:Bangers,cursive}
+.page{display:none}.page.show{display:block;animation:pop .25s}@keyframes pop{from{transform:scale(.94)}}
+#side{position:fixed;inset:0 auto 0 0;width:240px;background:#fff;border-right:5px solid #111;padding:20px 14px;z-index:4;transform:translateX(-105%);transition:.25s}
+#side.open{transform:none}#side button{width:100%}
+#shade{position:fixed;inset:0;background:#0008;z-index:3;display:none}
+.msg{border:3px solid #111;border-radius:16px;background:#fff;padding:10px;margin:8px 0;white-space:pre-line;word-break:break-word}
+.me{margin-left:30%;background:#111;color:#fff}
+img{display:block;width:150px;height:150px;border-radius:50%;border:5px solid #111;margin:0 auto 10px}
+a{color:#111;word-break:break-all}.c{text-align:center}
+#modal{position:fixed;inset:0;background:#000a;z-index:5;display:none;place-items:center;padding:16px}
+#modal .box{width:100%;max-width:420px;margin:0}
+.row{display:flex;justify-content:space-between;gap:8px;border-bottom:2px dashed #999;padding:5px 0;word-break:break-all}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#log{background:#111;color:#fff;font:12px monospace;padding:10px;height:170px;overflow:auto}
+label{display:flex;justify-content:space-between;gap:10px;margin:10px 0}label input{width:24px;height:24px;flex:none}
+.still *{animation:none!important;transition:none!important}
+body{overflow-x:hidden}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);position:relative;border:3px solid #111;margin:6px 0}
+.seg i{position:absolute;top:0;bottom:0;left:0;width:33.333%;background:#111;transform:translateX(calc(var(--i,0)*100%));transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
+.seg button{position:relative;border:0;box-shadow:none;margin:0;background:none;font-size:16px;padding:12px 2px;transition:color .2s}.seg button.act{color:#fff}
+.sw{align-items:center;border:3px solid #111;padding:10px}.sw small{display:block;font-size:12px;color:#666}
+.sw input{appearance:none;width:48px!important;height:26px!important;border:3px solid #111;border-radius:20px;margin:0;padding:0;background:radial-gradient(circle,#111 8px,transparent 9px) left/22px 100% no-repeat #fff;transition:.25s}
+.sw input:checked{background-position:right;background-color:#bbb}
+#lp{width:90px;height:90px;border:3px solid #111;display:grid;place-items:center;font-size:54px;background:center/cover}
+.msg .two{margin-top:8px;white-space:normal}.msg .two button{font-size:16px}
+#chat{padding-bottom:120px}#bbar{position:fixed;left:0;right:0;bottom:70px;background:#fff;border-top:3px solid #111;padding:6px;z-index:1}
+#chips{display:flex;gap:6px;overflow-x:auto}#chips button{font-size:15px}
+</style></head><body>
+<header><button id="burger" aria-label="Menu">☰</button><h1>c3xy Deploy</h1><span class="tag">Instant Hosting</span></header>
+<div id="shade"></div><aside id="side"><h2>Menu</h2></aside>
+
+<section class="page" id="home"><h2>Upload & publish!</h2>
+<div class="box"><h2>1. Nama project</h2><input id="name" placeholder="nama-web-kamu"></div>
+<div class="box"><h2>2. File (.html / .zip)</h2><input type="file" id="file" accept=".html,.htm,.zip">
+<p class="c">- atau -</p><textarea id="code" placeholder="Tempel kode HTML di sini..."></textarea></div>
+<div class="box"><h2>🔒 Samarkan kode (opsional)</h2><input type="hidden" id="enc">
+<button class="en on" data-en="" style="width:100%">No enc (tanpa enkripsi)</button>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><button class="en" data-en="uri">URI encode</button><button class="en" data-en="full">Hex full</button><button class="en" data-en="lite">Hex ringan</button></div>
+<button id="lock" style="width:100%">🔒 Enkripsi kode</button><p id="note"></p></div>
+<button class="big" id="go">Deploy sekarang!</button><div id="out"></div></section>
+
+<section class="page" id="editor"><h2>Editor</h2><div class="box"><textarea id="ed" placeholder="<h1>Halo</h1>"></textarea>
+<button id="prev">Pratinjau</button> <button id="use">Pakai untuk deploy</button></div>
+<iframe id="frame" class="box" sandbox="allow-scripts" style="width:100%;height:320px"></iframe></section>
+
+<section class="page" id="riwayat"><h2>Riwayat deploy</h2><div id="hist"></div><button id="clear">Hapus riwayat</button></section>
+
+<section class="page" id="bot"><h2>c3xy BOT</h2><div id="chat"></div><input id="cmd" placeholder="Ketik /menu"><button class="big" id="send">Kirim</button></section>
+
+<section class="page" id="setelan"><h2>Setelan</h2><div class="box"><h2>Platform</h2><select id="plat"><option value="vercel">Vercel</option><option value="netlify">Netlify</option></select>
+<h2>Token / API key</h2><input type="password" id="key" placeholder="Token platform yang dipilih"><button id="save">Simpan</button>
+<p>Token hanya disimpan di browser ini. Jangan bagikan ke orang lain.</p></div>
+<div class="box"><h2>Preferensi</h2><label>Animasi<input type="checkbox" id="anim"></label><label>Konfirmasi sebelum deploy<input type="checkbox" id="conf"></label><label>Auto-hapus riwayat lama (simpan 20)<input type="checkbox" id="auto"></label></div>
+<div class="box"><h2>Info perangkat</h2><div id="info"></div></div></section>
+
+<section class="page" id="dev"><div class="box c"><img alt="Foto c3xy_01" src="data:image/jpeg;base64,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"><h2>C3XY_01</h2><p>Developer</p><p>Upload HTML atau ZIP, lalu jadikan website langsung dari HP.</p></div>
+<div class="box"><p>✓ Deploy ke Vercel atau Netlify<br>✓ Editor dan pratinjau<br>✓ Samarkan kode<br>✓ Riwayat dan bot perintah</p></div>
+<a class="btn on" target="_blank" href="https://whatsapp.com/channel/0029Vb9UIhl8qIzrm4cZYC0A">Ikuti saluran</a>
+<a class="btn" target="_blank" href="https://www.tiktok.com/@cexystecu">Ikuti TikTok</a></section>
+<section class="page" id="apk"><h2>History aplikasi</h2><div class="box">Belum ada APK. Halaman HTML tidak bisa membuat APK sendiri, butuh server pembuat APK.</div></section>
+<section class="page" id="cara"><h2>Cara penggunaan</h2>
+<div class="box"><h2>Langkah cepat</h2><p>Isi token di Setings, isi nama project, pilih file atau tempel kode, ketuk Deploy, cek detailnya, lalu lanjutkan.</p></div>
+<div class="box"><h2>Nama project</h2><p>Huruf kecil, angka, dan tanda minus. Ini jadi alamat webmu.</p></div>
+<div class="box"><h2>File HTML / ZIP</h2><p>ZIP wajib berisi index.html.</p></div>
+<div class="box"><h2>Masalah umum</h2><p>Cek internet. Kalau token ditolak, buat token baru. Kalau nama sudah dipakai, ganti nama.</p></div></section>
+<section class="page" id="about"><h2>Tentang aplikasi</h2><div class="box"><p>c3xy Deploy mengubah HTML atau ZIP jadi website lewat Vercel atau Netlify.</p></div><div class="box"><p>Pembuat: c3xy_01.</p></div><div class="box"><p>Token, riwayat, dan setelan disimpan di HP ini. File dikirim ke platform yang kamu pilih.</p></div></section>
+<div id="modal"></div>
+<nav></nav>
+<script>
+const $=i=>document.getElementById(i);
+const get=(k,d)=>{try{return JSON.parse(localStorage[k])}catch{return d}};
+const set=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch{}};
+const side={setelan:'⚙ Setings',riwayat:'◷ History Deploy',apk:'▯ History Aplikasi',cara:'≋ Cara Penggunaan',about:'⛨ Tentang Aplikasi'};
+const bar={home:'Home',editor:'Editor',apk:'Aplikasi',bot:'Bot',dev:'Developer'};
+const menu=o=>{$('side').classList.toggle('open',o);$('shade').style.display=o?'block':'none'};
+function open_(p){document.querySelectorAll('.page').forEach(s=>s.classList.toggle('show',s.id==p));
+document.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p==p));menu(false);scrollTo(0,0);if(p=='riwayat')history_()}
+for(const[list,box]of [[side,$('side')],[bar,document.querySelector('nav')]])for(const[p,t]of Object.entries(list)){
+const b=document.createElement('button');b.textContent=t;b.dataset.p=p;b.onclick=()=>open_(p);box.append(b)}
+const wipe=document.createElement('button');wipe.textContent='🗑 Hapus History Deploy';wipe.onclick=()=>{menu(false);ask('<h2>Hapus semua riwayat?</h2><p>Website yang sudah live tidak ikut terhapus.</p>','Hapus').then(y=>{if(y){set('hist',[]);history_()}})};$('side').append(wipe);
+function ask(html,yes){return new Promise(res=>{const m=$('modal');m.innerHTML=`<div class="box">${html}<div class="two"><button>Batal</button><button class="on">${yes}</button></div></div>`;m.style.display='grid';
+m.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{m.style.display='none';res(i==1)})})}
+const row=(k,v)=>`<div class="row"><span>${k}</span><b>${v}</b></div>`;
+let pref=get('pref',{anim:true,conf:true,auto:false});
+for(const k of ['anim','conf','auto']){$(k).checked=pref[k];$(k).onchange=()=>{pref[k]=$(k).checked;set('pref',pref);document.body.classList.toggle('still',!pref.anim)}}
+document.body.classList.toggle('still',!pref.anim);
+$('info').innerHTML=row('Layar',screen.width+' x '+screen.height)+row('Koneksi',navigator.onLine?'Online':'Offline')+row('Zona waktu',Intl.DateTimeFormat().resolvedOptions().timeZone);
+const copy=u=>navigator.clipboard?.writeText(u).then(()=>alert('Link disalin'),()=>prompt('Salin link:',u))??prompt('Salin link:',u);
+const share=u=>navigator.share?navigator.share({url:u}).catch(()=>{}):copy(u);
+$('burger').onclick=()=>menu(true);$('shade').onclick=()=>menu(false);
+function history_(){const l=get('hist',[]);$('hist').innerHTML=l.length?l.map((x,i)=>`<div class="box"><b>${x.n}</b><br>${x.d||''}<br><a target="_blank" href="${x.u}">${x.u}</a><br><button data-a="open">Buka</button> <button data-a="copy">Salin</button> <button data-a="del">Hapus</button></div>`).join(''):'<div class="box">Belum ada. Deploy dulu dari Home.</div>';
+$('hist').querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=[...$('hist').children].indexOf(b.parentNode),u=l[i].u,a=b.dataset.a;
+if(a=='open')window.open(u);else if(a=='copy')copy(u);else{l.splice(i,1);set('hist',l);history_()}})}
+$('clear').onclick=()=>{set('hist',[]);history_()};
+let keys=get('keys',{});$('plat').value=get('plat','vercel');
+const load=()=>$('key').value=keys[$('plat').value]||'';load();$('plat').onchange=()=>{set('plat',$('plat').value);load()};
+$('save').onclick=()=>{keys[$('plat').value]=$('key').value.trim();set('keys',keys);$('save').textContent='Tersimpan'};
+function scramble(h,m){if(!m)return h;const bytes=[...new TextEncoder().encode(h)].map(b=>b.toString(16).padStart(2,'0'));
+let js;if(m=='uri')js=`decodeURIComponent("${encodeURIComponent(h)}")`;
+else if(m=='full')js=`decodeURIComponent("%${bytes.join('%')}")`;
+else js=`new TextDecoder().decode(new Uint8Array("${bytes.join('')}".match(/../g).map(x=>parseInt(x,16))))`;
+return `<!doctype html><meta charset="utf-8"><script>document.write(${js})<\/script>`}
+async function files(){const f=$('file').files[0],m=$('enc').value,z=new JSZip();
+if(f&&/\.zip$/i.test(f.name)){const src=await JSZip.loadAsync(f);const all=Object.values(src.files).filter(x=>!x.dir&&!x.name.startsWith('__MACOSX'));
+const idx=all.filter(x=>/(^|\/)index\.html$/i.test(x.name)).sort((a,b)=>a.name.length-b.name.length)[0];
+if(!idx)throw Error('ZIP harus berisi index.html');const root=idx.name.slice(0,-10);
+for(const x of all.filter(x=>x.name.startsWith(root))){const n=x.name.slice(root.length),main=x.name==idx.name&&$('code').value.trim();z.file(n,/\.html?$/i.test(n)?scramble(main?$('code').value:await x.async('string'),main&&locked?'':m):await x.async('uint8array'))}}
+else{const h=$('code').value;if(!h.trim())throw Error('Pilih file atau tempel kode dulu');z.file('index.html',scramble(h,locked?'':m))}return z}
+async function api(url,o){const r=await fetch(url,o),d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error?.message||d.message||'Gagal, kode '+r.status);return d}
+$('go').onclick=async()=>{const p=$('plat').value,t=keys[p],P=p=='vercel'?'Vercel':'Netlify';
+if(!t){$('out').innerHTML='<div class="msg">Isi dan simpan token dulu di Setings (menu ☰).</div>';return}
+if(!$('name').value.trim()){$('out').innerHTML='<div class="msg">Isi nama project dulu.</div>';$('name').focus();return}
+const n=$('name').value.trim().toLowerCase().replace(/[^a-z0-9-]+/g,'-').slice(0,50);
+$('go').disabled=true;$('out').innerHTML='';let log;
+try{const z=await files(),list=[];let size=0;
+for(const x of Object.values(z.files))if(!x.dir){const u8=await x.async('uint8array');size+=u8.length;list.push({file:x.name,data:await x.async('base64'),encoding:'base64'})}
+if(pref.conf&&!await ask(`<h2>Konfirmasi deploy</h2><p>Website akan dikirim ke ${P} sekarang.</p>`+row('Project',n)+row('URL',n+(p=='vercel'?'.vercel.app':' (dari Netlify)'))+row('Tipe',list.length+' file')+row('Ukuran',(size/1024).toFixed(1)+' KB')+row('Sisa kuota','Sesuai akunmu'),'Deploy')){$('go').disabled=false;return}
+$('out').innerHTML='<div class="box"><h2>3. Log proses</h2><progress id="bar" max="100" value="10" style="width:100%"></progress><div id="log"></div></div><div id="done"></div>';
+log=(m,v)=>{const d=document.createElement('div');d.textContent=m;$('log').append(d);$('log').scrollTop=1e5;if(v)$('bar').value=v};
+$('out').scrollIntoView();log('Memulai proses deploy...');log('Mengirim ke '+P+' API...',30);
+const auth={Authorization:'Bearer '+t},json={...auth,'Content-Type':'application/json'};let u,ready=false;
+if(p=='vercel'){if(list.reduce((n,x)=>n+x.data.length,0)>6e6){
+for(let i=0;i<list.length;i++){const x=list[i],bin=await z.files[x.file].async('uint8array');
+const sha=[...new Uint8Array(await crypto.subtle.digest('SHA-1',bin))].map(b=>b.toString(16).padStart(2,'0')).join('');
+log('File besar, mengunggah '+x.file+' ('+(bin.length/1048576).toFixed(1)+' MB)...');
+await api('https://api.vercel.com/v2/files',{method:'POST',headers:{...auth,'Content-Type':'application/octet-stream','x-vercel-digest':sha},body:bin});
+list[i]={file:x.file,sha,size:bin.length}}}
+let d=await api('https://api.vercel.com/v13/deployments?skipAutoDetectionConfirmation=1',{method:'POST',headers:json,body:JSON.stringify({name:n,files:list,target:'production',projectSettings:{framework:null}})});
+log('✓ Deployment dibuat: '+d.id,60);log('Menunggu build selesai...');const id=d.id;
+for(let i=0;i<60&&d.readyState!='READY';i++){if(/ERROR|CANCELED/.test(d.readyState))throw Error('Build '+d.readyState);await new Promise(r=>setTimeout(r,2000));d=await api('https://api.vercel.com/v13/deployments/'+id,{headers:auth})}
+ready=d.readyState=='READY';u='https://'+((d.alias||[]).sort((a,b)=>a.length-b.length)[0]||d.url)}
+else{const s=await api('https://api.netlify.com/api/v1/sites',{method:'POST',headers:auth});log('✓ Site dibuat',60);
+let d=await api(`https://api.netlify.com/api/v1/sites/${s.id}/deploys`,{method:'POST',headers:{...auth,'Content-Type':'application/zip'},body:await z.generateAsync({type:'blob'})});log('Menunggu build selesai...');const id=d.id;
+for(let i=0;i<60&&d.state!='ready';i++){if(d.state=='error')throw Error('Build error');await new Promise(r=>setTimeout(r,2000));d=await api('https://api.netlify.com/api/v1/deploys/'+id,{headers:auth})}
+ready=d.state=='ready';u=s.ssl_url||s.url}
+log(ready?'✓ Build READY':'Build masih diproses',100);log((ready?'✓ Website live: ':'Alamat: ')+u);
+let l=get('hist',[]);l.unshift({n,u,d:new Date().toLocaleString('id-ID')});if(pref.auto)l=l.slice(0,20);set('hist',l);
+$('done').innerHTML=`<div class="box"><h2>${ready?'Deploy berhasil!':'Deploy terkirim'}</h2><input readonly value="${u}"><div class="two"><button>Copy</button><button class="on">Buka</button><button>Preview</button><button>Share</button></div><p>Project: ${n}${ready?' ● LIVE':''}</p><div id="pv"></div></div>`;
+const act=[()=>copy(u),()=>window.open(u),()=>$('pv').innerHTML=`<iframe src="${u}" style="width:100%;height:300px;border:3px solid #111"></iframe>`,()=>share(u)];
+$('done').querySelectorAll('button').forEach((b,i)=>b.onclick=act[i])}
+catch(e){const m='✗ Gagal: '+e.message;if(log)log(m);else $('out').textContent=m}$('go').disabled=false};
+$('prev').onclick=()=>$('frame').srcdoc=$('ed').value;
+$('use').onclick=()=>{locked=false;$('code').value=$('ed').value;$('file').value='';open_('home')};
+function bubble(t,me){const d=document.createElement('div');d.className='msg'+(me?' me':'');d.textContent=t;$('chat').append(d);d.scrollIntoView({block:'center'})}
+$('send').onclick=()=>{const c=$('cmd').value.trim().toLowerCase();if(!c)return;bubble(c,1);$('cmd').value='';
+const go={'/deploy':'home','/editor':'editor','/riwayat':'riwayat','/setings':'setelan','/build':'apk','/info':'about'}[c];
+if(go)open_(go);else if(c=='/status')bubble(`Platform: ${$('plat').value}\nToken: ${keys[$('plat').value]?'terisi':'kosong'}\nRiwayat: ${get('hist',[]).length}`);
+else bubble('/deploy\n/editor\n/riwayat\n/setings\n/build\n/status\n/info')};
+$('cmd').onkeydown=e=>{if(e.key=='Enter')$('send').click()};
+var locked=false,orig='';
+function unlock(){if(locked){$('code').value=orig;locked=false}}
+document.querySelectorAll('.en').forEach(b=>b.onclick=()=>{unlock();$('enc').value=b.dataset.en;$('note').textContent='';document.querySelectorAll('.en').forEach(x=>x.classList.toggle('on',x==b))});
+$('lock').onclick=()=>{const say=t=>$('note').textContent=t,m=$('enc').value;if(!m)return say('Pilih dulu URI, Hex full, atau Hex ringan.');if(locked)return say('Kode sudah disamarkan.');
+if(!$('code').value.trim())return say('Kode masih kosong.');orig=$('code').value;$('code').value=scramble(orig,m);locked=true;say('Kode sudah disamarkan, siap di-deploy.')};
+$('code').oninput=()=>locked=false;
+$('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;locked=false;$('code').value='';$('note').textContent='';
+try{if(/\.zip$/i.test(f.name)){const z=await JSZip.loadAsync(f);const i=Object.values(z.files).filter(x=>!x.dir&&!x.name.startsWith('__MACOSX')&&/(^|\/)index\.html$/i.test(x.name)).sort((a,b)=>a.name.length-b.name.length)[0];
+if(!i)throw Error('ZIP harus berisi index.html');$('code').value=await i.async('string')}else $('code').value=await f.text()}catch(e){$('note').textContent='Gagal membaca file: '+e.message}};
+document.querySelectorAll('a.btn').forEach(a=>{a.removeAttribute('target');if(/Android/i.test(navigator.userAgent)&&!/; wv\)/.test(navigator.userAgent)){const u=a.href,pkg=u.includes('tiktok')?'com.ss.android.ugc.trill':'com.whatsapp';
+a.href='intent://'+u.slice(8)+'#Intent;scheme=https;package='+pkg+';S.browser_fallback_url='+encodeURIComponent(u)+';end'}});
+const sec=$('apk');sec.innerHTML=`<h2>Buat aplikasi</h2>
+<div class="box"><h2>Sumber isi</h2><select id="src"><option value="url">URL website</option><option value="ed">Dari Editor</option><option value="home">Dari Home</option></select><input id="aurl" placeholder="https://namaweb.vercel.app"></div>
+<div class="box">Nama aplikasi<input id="an" placeholder="Portofolio Ku">Package (kosongkan untuk otomatis)<input id="pk" placeholder="com.c3xy.portofolio">Versi<input id="ver" value="1.0">Logo<input type="file" id="logo" accept="image/*"><button id="nologo">Hapus logo</button></div>
+<div class="box"><h2>Layar</h2><select id="ori"><option value="unspecified">Bebas</option><option value="portrait">Potret</option><option value="landscape">Lanskap</option></select><label>Layar penuh<input type="checkbox" id="full"></label><label>Tetap menyala<input type="checkbox" id="awake"></label></div>
+<div class="box"><h2>Izin</h2><div id="perm"></div></div>
+<div class="box"><h2>Token GitHub</h2><input type="password" id="gh" placeholder="Token classic: repo + workflow"><p><a href="https://github.com/settings/tokens/new?scopes=repo,workflow" target="_blank">Buat token di sini</a></p></div>
+<button class="big" id="build">Buat APK!</button><button id="azip" style="width:100%">Simpan sebagai project ZIP</button><div id="alog"></div>
+<h2>History aplikasi</h2><div id="apps"></div>`;
+const PERMS={'Status jaringan':['ACCESS_NETWORK_STATE'],Kamera:['CAMERA'],Mikrofon:['RECORD_AUDIO','MODIFY_AUDIO_SETTINGS'],Lokasi:['ACCESS_FINE_LOCATION','ACCESS_COARSE_LOCATION'],Getar:['VIBRATE'],Notifikasi:['POST_NOTIFICATIONS'],Penyimpanan:['WRITE_EXTERNAL_STORAGE']};
+$('perm').innerHTML=Object.keys(PERMS).map((k,i)=>`<label>${k}<input type="checkbox" value="${k}" ${i?'':'checked'}></label>`).join('');
+$('gh').value=get('gh','');$('gh').onchange=()=>set('gh',$('gh').value.trim());
+$('src').onchange=()=>$('aurl').style.display=$('src').value=='url'?'':'none';
+$('nologo').onclick=()=>$('logo').value='';
+const xml=t=>t.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+async function project(){
+const name=$('an').value.trim();if(!name)throw Error('Isi nama aplikasi dulu');
+let id=$('pk').value.trim()||'com.c3xy.a'+name.toLowerCase().replace(/[^a-z0-9]/g,'');
+if(!/^[a-z]\w*(\.[a-z]\w*)+$/i.test(id))throw Error('Package tidak valid, contoh: com.c3xy.toko');
+const P={},src=$('src').value,A='app/src/main/';let url='file:///android_asset/index.html';
+if(src=='url'){url=new URL($('aurl').value.trim()).href;if(!url.startsWith('https://'))throw Error('URL harus diawali https://')}
+else if(src=='ed'){if(!$('ed').value.trim())throw Error('Editor masih kosong');P[A+'assets/index.html']=$('ed').value}
+else{const z=await files();for(const f of Object.values(z.files))if(!f.dir)P[A+'assets/'+f.name]=await f.async('uint8array')}
+const perms=[...$('perm').querySelectorAll(':checked')].flatMap(c=>PERMS[c.value]);
+const f=$('logo').files[0];if(f){const im=new Image();im.src=URL.createObjectURL(f);try{await im.decode()}catch{throw Error('Logo tidak bisa dibaca. Pakai gambar PNG atau JPG, atau ketuk Hapus logo.')}
+const c=document.createElement('canvas');c.width=c.height=192;c.getContext('2d').drawImage(im,0,0,192,192);
+P[A+'res/drawable/ic.png']=new Uint8Array(await (await new Promise(r=>c.toBlob(r,'image/png'))).arrayBuffer())}
+P['settings.gradle']="pluginManagement{repositories{google();mavenCentral();gradlePluginPortal()}}\ndependencyResolutionManagement{repositories{google();mavenCentral()}}\ninclude ':app'\n";
+P['app/build.gradle']=`plugins{id 'com.android.application' version '8.5.2'}
+android{namespace 'com.c3xy.web'
+compileSdk 34
+defaultConfig{applicationId '${id}'
+minSdk 24
+targetSdk 34
+versionCode 1
+versionName '${$('ver').value.replace(/[^\w.-]/g,'')||'1.0'}'}}`;
+P[A+'AndroidManifest.xml']=`<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<uses-permission android:name="android.permission.INTERNET"/>
+${perms.map(p=>`<uses-permission android:name="android.permission.${p}"/>`).join('\n')}
+<application android:label="${xml(name)}" ${f?'android:icon="@drawable/ic"':''} android:theme="@android:style/Theme.Material.NoActionBar">
+<activity android:name=".MainActivity" android:exported="true" android:screenOrientation="${$('ori').value}" android:configChanges="orientation|screenSize|keyboardHidden">
+<intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+</activity></application></manifest>`;
+const ask=perms.filter(p=>/CAMERA|AUDIO$|LOCATION|NOTIF|STORAGE/.test(p)).map(p=>'"android.permission.'+p+'"');
+P[A+'java/com/c3xy/web/MainActivity.java']=`package com.c3xy.web;
+import android.app.Activity;import android.content.Intent;import android.net.Uri;import android.os.Bundle;import android.webkit.*;
+public class MainActivity extends Activity{WebView w;ValueCallback<Uri[]> cb;
+protected void onCreate(Bundle b){super.onCreate(b);
+${$('awake').checked?'getWindow().addFlags(128);':''}
+${$('full').checked?'getWindow().getDecorView().setSystemUiVisibility(5894);':''}
+${ask.length?'requestPermissions(new String[]{'+ask.join(',')+'},1);':''}
+w=new WebView(this);setContentView(w);WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(true);
+w.setWebViewClient(new WebViewClient(){public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){String u=r.getUrl().toString();
+if(u.startsWith("file:")||(u.startsWith("http")&&!u.contains("tiktok.com")&&!u.contains("whatsapp.com")))return false;
+try{startActivity(u.startsWith("intent:")?Intent.parseUri(u,1):new Intent(Intent.ACTION_VIEW,r.getUrl()));}catch(Exception e){}return true;}});
+w.setWebChromeClient(new WebChromeClient(){public void onPermissionRequest(PermissionRequest r){r.grant(r.getResources());}
+public void onGeolocationPermissionsShowPrompt(String o,GeolocationPermissions.Callback c){c.invoke(o,true,false);}
+public boolean onShowFileChooser(WebView v,ValueCallback<Uri[]> c,FileChooserParams p){if(cb!=null)cb.onReceiveValue(null);cb=c;startActivityForResult(p.createIntent(),2);return true;}});
+w.loadUrl(${JSON.stringify(url)});}
+protected void onActivityResult(int q,int res,Intent d){if(q==2&&cb!=null){cb.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res,d));cb=null;}}
+public void onBackPressed(){if(w.canGoBack())w.goBack();else super.onBackPressed();}}`;
+P['.github/workflows/build.yml']=`name: apk
+on: push
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: 17}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '8.7'}
+      - run: gradle assembleDebug
+      - run: cp app/build/outputs/apk/debug/app-debug.apk app.apk && gh release create v1 app.apk
+        env:
+          GH_TOKEN: \${{ github.token }}
+`;return{P,name}}
+const b64=d=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(new Blob([d]))});
+function apps(){const l=get('apps',[]);$('apps').innerHTML=l.length?l.map(a=>`<div class="box"><b>${xml(a.n)}</b><br>${a.d}<br><a href="${a.u}" target="_blank">Unduh / buka</a> <button>Hapus</button></div>`).join(''):'<div class="box">Belum ada APK.</div>';
+$('apps').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{l.splice(i,1);set('apps',l);apps()})}apps();
+$('azip').onclick=async()=>{try{const{P}=await project(),z=new JSZip();for(const[k,v]of Object.entries(P))z.file(k,v);const a=document.createElement('a');a.href=URL.createObjectURL(await z.generateAsync({type:'blob'}));a.download='project-apk.zip';a.click()}catch(e){$('alog').textContent=e.message}};
+$('build').onclick=async()=>{const say=t=>{const d=document.createElement('div');d.className='msg';d.textContent=t;$('alog').append(d)};$('alog').innerHTML='';$('build').disabled=true;
+try{const t=$('gh').value.trim();if(!t)throw Error('Isi token GitHub dulu');const{P,name}=await project(),H={Authorization:'Bearer '+t,Accept:'application/vnd.github+json'};
+say('Membuat repo...');const r=await api('https://api.github.com/user/repos',{method:'POST',headers:H,body:JSON.stringify({name:'apk-'+Date.now(),private:!$('pub').checked,auto_init:true})}),R='https://api.github.com/repos/'+r.full_name;
+say('Mengirim '+Object.keys(P).length+' file...');for(const[k,v]of Object.entries(P))await api(R+'/contents/'+k.split('/').map(encodeURIComponent).join('/'),{method:'PUT',headers:H,body:JSON.stringify({message:'add',content:await b64(v)})});
+say('GitHub sedang membuat APK, tunggu beberapa menit. Jangan tutup halaman.');
+for(let i=0;i<90;i++){await new Promise(x=>setTimeout(x,10000));
+const rel=await api(R+'/releases',{headers:H});if(rel[0]?.assets[0]){const u=rel[0].assets[0].browser_download_url,l=get('apps',[]);l.unshift({n:name,u,d:new Date().toLocaleString('id-ID')});set('apps',l);apps();
+say('APK jadi!');const a=document.createElement('a');a.className='btn on';a.href=u;a.textContent='Unduh & instal APK';$('alog').append(a);$('build').disabled=false;return}
+const run=(await api(R+'/actions/runs',{headers:H})).workflow_runs[0];if(run?.conclusion&&run.conclusion!='success')throw Error('Build gagal, cek: '+run.html_url)}
+throw Error('Terlalu lama, cek: '+r.html_url+'/actions')}catch(e){say('Gagal: '+e.message)}$('build').disabled=false};
+let sx,sy,skip;
+addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;skip=e.target.closest('#chips,input,textarea,select,iframe,#log,#modal')},{passive:true});
+addEventListener('touchend',e=>{if(skip)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
+if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.5)return;
+if($('side').classList.contains('open')){if(dx<0)menu(false);return}
+if(sx<40&&dx>0)return menu(true);
+const ids=Object.keys(bar),i=ids.indexOf(document.querySelector('.page.show').id),n=ids[i+(dx<0?1:-1)];
+if(i>-1&&n){open_(n);$(n).animate([{transform:`translateX(${dx<0?100:-100}%)`},{transform:'none'}],pref.anim?220:0)}},{passive:true});
+const ed=$('ed');$('prev').textContent='▶ RUN';
+ed.insertAdjacentHTML('afterend','<button id="cek">Cek error</button> ');
+ed.parentNode.insertAdjacentHTML('beforeend','<div id="err"></div>');
+$('frame').style.display='none';ed.style.height='300px';ed.wrap='off';ed.spellcheck=false;
+ed.value=get('ed','');ed.addEventListener('input',()=>{set('ed',ed.value);$('err').textContent=''});
+const note=t=>{const d=document.createElement('div');d.className='msg';d.textContent=t;$('err').append(d)};
+function check(){$('err').innerHTML='';if(!ed.value.trim()){note('Editor masih kosong.');return false}
+let ok=true;new DOMParser().parseFromString(ed.value,'text/html').querySelectorAll('script:not([src])').forEach((s,i)=>{
+if(s.type&&!/javascript/i.test(s.type))return;try{new Function(s.textContent)}catch(e){ok=false;note('Script ke-'+(i+1)+': '+e.message)}});return ok}
+$('cek').onclick=()=>{if(check())note('Tidak ada error sintaks JavaScript.')};
+$('prev').onclick=()=>{if(!ed.value.trim())return check();check();const f=$('frame');f.style.display='block';
+f.srcdoc="<script>onerror=(m,u,l)=>parent.postMessage({err:m},'*')<\/script>"+ed.value;f.scrollIntoView({behavior:'smooth'})};
+addEventListener('message',e=>{if(e.source==$('frame').contentWindow&&e.data?.err)note('Error saat jalan: '+e.data.err)});
+function seg(sel){const box=document.createElement('div');box.className='seg';box.innerHTML='<i></i>';sel.style.display='none';sel.after(box);
+[...sel.options].forEach((o,i)=>{const b=document.createElement('button');b.textContent=o.text;box.append(b);b.onclick=()=>{sel.selectedIndex=i;box.style.setProperty('--i',i);
+box.querySelectorAll('button').forEach(x=>x.classList.toggle('act',x==b));sel.dispatchEvent(new Event('change'))}});box.querySelector('button').click()}
+$('src').options[0].text='URL website';seg($('src'));seg($('ori'));
+const desc={full:'Sembunyikan status bar & tombol navigasi',awake:'Layar tidak mati saat aplikasi dibuka'};
+const pd=['Cek koneksi internet','Foto / scan dari website','Rekam suara di website','GPS untuk peta / fitur lokasi','Efek getar dari website','Tampilkan notifikasi (Android 13+)','Unduh file di Android 9 ke bawah'];
+const sw=(c,d)=>{const l=c.parentNode;l.className='sw';const t=document.createElement('span'),s=document.createElement('small');t.append(l.firstChild);s.textContent=d;t.append(s);l.prepend(t)};
+for(const k in desc)sw($(k),desc[k]);$('perm').querySelectorAll('input').forEach((c,i)=>sw(c,pd[i]));
+const logo=$('logo');logo.style.display='none';
+logo.insertAdjacentHTML('afterend','<div style="display:flex;gap:10px;align-items:center"><div id="lp">▯</div><div style="flex:1" id="lb"><button id="pick" style="width:100%">Pilih logo</button></div></div>');
+$('lb').append($('nologo'));$('nologo').style.width='100%';$('pick').onclick=()=>logo.click();
+logo.onchange=()=>{const f=logo.files[0];$('lp').textContent=f?'':'▯';$('lp').style.backgroundImage=f?`url(${URL.createObjectURL(f)})`:''};
+$('nologo').onclick=()=>{logo.value='';logo.onchange()};
+$('build').textContent='☁ Buat & instal APK';
+$('save').insertAdjacentHTML('afterend','<div id="guide"></div>');
+function guide(){const v=$('plat').value=='vercel';
+const u=v?'https://vercel.com/account/tokens':'https://app.netlify.com/user/applications#personal-access-tokens';
+const st=v?['Login atau daftar Vercel.','Ketuk Create Token, isi nama, pilih scope dan masa berlaku.']:['Login atau daftar Netlify.','Di Personal access tokens, ketuk New access token, lalu isi nama dan masa berlaku.'];
+$('guide').innerHTML=`<p><a href="${u}" target="_blank">Buat token ${v?'Vercel':'Netlify'} di sini</a></p><ol style="padding-left:20px">${[...st,'Salin tokennya (hanya tampil sekali).','Tempel di kolom di atas, lalu ketuk Simpan.'].map(x=>'<li>'+x+'</li>').join('')}</ol>`}
+guide();$('plat').addEventListener('change',()=>{guide();$('save').textContent='Simpan'});
+(()=>{const page=$('bot');page.querySelector('h2').textContent='c3xy BOT ● online';
+page.querySelector('h2').insertAdjacentHTML('afterend','<button id="wipec">🗑 Hapus chat</button>');
+const bar2=document.createElement('div');bar2.id='bbar';bar2.innerHTML='<div id="chips"></div><div style="display:flex;gap:6px"><button id="att">📎</button></div><input type="file" id="bfile" accept=".html,.htm,.zip" hidden>';
+page.append(bar2);bar2.children[1].append($('cmd'),$('send'));$('send').classList.remove('big');$('send').textContent='➤';$('cmd').placeholder='Ketik / untuk daftar perintah';
+let mode='',data={},busy=false;
+function say(t,btns=[],me){const d=document.createElement('div');d.className='msg'+(me?' me':'');
+String(t).split(/(https?:\/\/\S+)/).forEach((x,i)=>{if(i%2){const a=document.createElement('a');a.href=a.textContent=x;a.target='_blank';d.append(a)}else d.append(x)});
+if(btns.length){const g=document.createElement('div');g.className='two';btns.forEach(c=>{const b=document.createElement('button');b.textContent=c;b.onclick=()=>run(c);g.append(b)});d.append(g)}
+$('chat').append(d);d.scrollIntoView({block:'center'})}
+const cmds={menu:'Daftar semua perintah',deploy:'Deploy website',build:'Buat APK',editor:'Kelola kode editor',cek:'Cek error editor',preview:'Pratinjau editor',riwayat:'History deploy',buka:'Buka website ke-N',apk:'History aplikasi',kirim:'Bagikan APK ke-N',hapus:'Hapus history, chat, atau editor',setings:'Pengaturan',apikey:'Atur token',platform:'Ganti Vercel / Netlify',status:'Status',perangkat:'Info perangkat',help:'Panduan',info:'Tentang aplikasi',batal:'Batalkan proses'};
+for(const c of ['menu','deploy','build','editor','riwayat','apk','setings']){const b=document.createElement('button');b.textContent='/'+c;b.onclick=()=>run('/'+c);$('chips').append(b)}
+const stop=()=>{mode='';data={}};
+function lists(key,label,cmd){const l=get(key,[]).slice(0,10);say(label+'\n\n'+(l.length?l.map((x,i)=>`${i+1}. ${x.n}  ${x.d||''}\n${x.u}`).join('\n'):'Masih kosong.'),[...l.slice(0,4).map((x,i)=>cmd+' '+(i+1)),'/menu'])}
+async function deploy(name){stop();busy=true;$('name').value=name;const old=get('hist',[])[0]?.u;say('Memproses deploy...');
+await $('go').onclick();busy=false;const h=get('hist',[])[0];
+if(h&&h.u!==old||/Deploy (berhasil|terkirim)/.test($('out').textContent))say('✓ Selesai: '+get('hist',[])[0].u,['/riwayat','/menu']);else say($('out').textContent||'Deploy dibatalkan.',['/setings','/menu'])}
+async function build(name){stop();busy=true;$('an').value=name;let n=0;
+const ob=new MutationObserver(()=>{const k=$('alog').children;if(!k.length)n=0;while(n<k.length){const e=k[n++];say(e.href||e.textContent)}});
+ob.observe($('alog'),{childList:true});await $('build').onclick();await new Promise(r=>setTimeout(r));ob.disconnect();busy=false;say('Proses APK selesai.',['/apk','/menu'])}
+const pickSrc=i=>document.querySelector('.seg').querySelectorAll('button')[i].click();
+async function run(text){const raw=text.trim();if(!raw)return;say(mode=='key'&&raw[0]!='/'?'••••••':raw.length>200?raw.slice(0,200)+'...':raw,[],true);
+if(busy)return say('Tunggu, proses masih berjalan.');
+if(raw[0]!='/'){
+if(mode=='code'){$('file').value='';unlock();$('code').value=raw;locked=false;mode='dname';return say('Kode diterima. Ketik nama project.',['/batal'])}
+if(mode=='dname')return deploy(raw);
+if(mode=='url'){if(!/^https:\/\//.test(raw))return say('URL harus diawali https://',['/batal']);$('aurl').value=raw;mode='aname';return say('Ketik nama aplikasi.',['/batal'])}
+if(mode=='aname')return build(raw);
+if(mode=='key'){keys[$('plat').value]=raw;set('keys',keys);load();stop();return say('Token disimpan.',['/status'])}
+return say('Ketik /menu untuk daftar perintah.',['/menu'])}
+const[c,arg]=raw.slice(1).toLowerCase().split(/\s+/),N=+arg-1;stop();
+if(c=='menu'||c=='help')say('MENU BOT\n\n'+Object.entries(cmds).map(([k,v])=>`/${k}  ${v}`).join('\n'),['/deploy','/build','/editor','/riwayat','/apk','/setings','/status','/info']);
+else if(c=='deploy'){mode='code';say('Mode DEPLOY. Kirim file .html / .zip lewat 📎, atau tempel kode HTML di sini.',['/batal'])}
+else if(c=='build')say('Mode BUILD APK. Pilih sumber isi:',['/url','/dari-editor','/file','/batal']);
+else if(c=='url'){pickSrc(0);mode='url';say('Kirim alamat website (https://...).',['/batal'])}
+else if(c=='dari-editor'){pickSrc(1);mode='aname';say('Ketik nama aplikasi.',['/batal'])}
+else if(c=='file'){mode='afile';say('Kirim file .html / .zip lewat 📎.',['/batal'])}
+else if(c=='editor')open_('editor');
+else if(c=='cek'){open_('editor');$('cek').click()}
+else if(c=='preview'){open_('editor');$('prev').click()}
+else if(c=='riwayat')lists('hist','HISTORY DEPLOY','/buka');
+else if(c=='apk')lists('apps','HISTORY APLIKASI','/kirim');
+else if(c=='buka'||c=='kirim'){const x=get(c=='buka'?'hist':'apps',[])[N];if(!x)say('Nomor tidak ada. Contoh: /'+c+' 1');else if(c=='buka'){say(x.u);window.open(x.u)}else{say(x.n+'\n'+x.u);share(x.u)}}
+else if(c=='hapus'){if(arg=='chat')$('chat').innerHTML='';else if(arg=='history'){set('hist',[]);set('apps',[]);apps();say('History dihapus.')}else if(arg=='editor'){ed.value='';set('ed','');say('Editor dikosongkan.')}else say('Mau hapus apa?',['/hapus history','/hapus chat','/hapus editor','/batal'])}
+else if(c=='setings')open_('setelan');
+else if(c=='apikey'){mode='key';say('Kirim token '+$('plat').value+' kamu.',['/batal'])}
+else if(c=='platform'){if(arg=='vercel'||arg=='netlify'){$('plat').value=arg;$('plat').dispatchEvent(new Event('change'));set('plat',arg);load();say('Platform: '+arg)}else say('Pilih platform:',['/platform vercel','/platform netlify'])}
+else if(c=='status')say(`Platform: ${$('plat').value}\nToken: ${keys[$('plat').value]?'terisi':'kosong'}\nToken GitHub: ${$('gh').value?'terisi':'kosong'}\nDeploy: ${get('hist',[]).length}\nAPK: ${get('apps',[]).length}`);
+else if(c=='perangkat')say(`Layar: ${screen.width} x ${screen.height}\nKoneksi: ${navigator.onLine?'Online':'Offline'}`);
+else if(c=='info')say('c3xy Deploy, dibuat oleh c3xy_01.',['/menu']);
+else if(c=='batal')say('Dibatalkan.',['/menu']);
+else say('Perintah tidak dikenal.',['/menu'])}
+$('send').onclick=()=>{const v=$('cmd').value;$('cmd').value='';run(v)};
+$('wipec').onclick=()=>$('chat').innerHTML='';
+$('att').onclick=()=>$('bfile').click();
+$('bfile').onchange=async()=>{const f=$('bfile').files[0];$('bfile').value&&0;if(!f||busy)return;
+const dt=new DataTransfer();dt.items.add(f);$('file').files=dt.files;$('bfile').value='';say('📎 '+f.name,[],true);await $('file').onchange();
+if(!$('code').value)return say('File tidak bisa dibaca. ZIP harus berisi index.html.');
+if(mode=='afile'){pickSrc(2);mode='aname';say('File diterima. Ketik nama aplikasi.',['/batal'])}else{mode='dname';say('File diterima. Ketik nama project.',['/batal'])}};
+})();
+$('build').insertAdjacentHTML('beforebegin','<label class="sw"><span>Unduh langsung tanpa login<small>Repo jadi publik: kode dan file aplikasimu bisa dilihat siapa saja</small></span><input type="checkbox" id="pub"></label>');
+bubble('Halo! Ketik /menu');open_('home');
+</script></body></html>
